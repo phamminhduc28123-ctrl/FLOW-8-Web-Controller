@@ -21,6 +21,9 @@ export type MixerChannel = {
   solo: boolean;
   phantomPower: boolean;
   gain: number;
+  dualMono: boolean;
+  dualMonoLeftGain: number;
+  dualMonoRightGain: number;
   lowCutOn: boolean;
   lowCut: number;
   compressor: number;
@@ -62,6 +65,8 @@ export type MixerState = {
 
 export type ChannelNumericField =
   | "gain"
+  | "dualMonoLeftGain"
+  | "dualMonoRightGain"
   | "lowCut"
   | "compressor"
   | "pan"

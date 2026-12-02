@@ -22,6 +22,9 @@ export function channelNumberCommand(
       return { type: "pan", strip, value };
     case "gain":
       return { type: "gain", strip, value };
+    case "dualMonoLeftGain":
+    case "dualMonoRightGain":
+      return { type: "gain", strip, value };
     case "lowCut":
       return { type: "lowCut", strip, frequency: value, on: true };
     case "compressor":

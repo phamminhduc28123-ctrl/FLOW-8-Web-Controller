@@ -60,16 +60,48 @@ test("input processing controls map to BLE values, sync echoes and exclude USB/B
     state: initialMixerState,
     meters: new Uint8Array(16),
     controlLayer: "fader",
+    stripSectionSizes: { eq: 0.85, lowCut: 0.32, mixer: 1.7, balance: 0.26 },
+    onStripSectionResize: () => {},
     onSelect: () => {},
     onName: () => {},
     onColor: () => {},
     onHeaderImage: () => {},
     onNumber: () => {},
     onLowCutToggle: () => {},
+    onDualMonoToggle: () => {},
     onToggle: () => {},
   }));
   assert.equal((markup.match(/aria-label="Comp"/g) ?? []).length, 6);
   assert.equal((markup.match(/aria-label="Low Cut"/g) ?? []).length, 6);
+  assert.equal((markup.match(/Dual Mono/g) ?? []).length, 2);
+});
+
+test("dual mono virtual gain controls render as split stereo trims", () => {
+  const state = {
+    ...initialMixerState,
+    channels: initialMixerState.channels.map((channel) => channel.id === "ch56"
+      ? { ...channel, dualMono: true, dualMonoLeftGain: 0.8, dualMonoRightGain: 0.4, gain: 0.8, pan: -0.5 }
+      : channel),
+  };
+  const markup = renderToStaticMarkup(createElement(MixerSurface, {
+    state,
+    meters: new Uint8Array(16),
+    controlLayer: "fader",
+    stripSectionSizes: { eq: 0.85, lowCut: 0.32, mixer: 1.7, balance: 0.26 },
+    onStripSectionResize: () => {},
+    onSelect: () => {},
+    onName: () => {},
+    onColor: () => {},
+    onHeaderImage: () => {},
+    onNumber: () => {},
+    onLowCutToggle: () => {},
+    onDualMonoToggle: () => {},
+    onToggle: () => {},
+  }));
+  assert.match(markup, /L Gain/);
+  assert.match(markup, /R Gain/);
+  assert.match(markup, /CH 5\/6 left virtual gain/);
+  assert.match(markup, /CH 5\/6 right virtual gain/);
 });
 
 test("bus balance and limiter controls encode to FLOW 8 BLE frames and sync echoes", () => {

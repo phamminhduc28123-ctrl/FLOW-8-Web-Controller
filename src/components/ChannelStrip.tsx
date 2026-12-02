@@ -22,6 +22,7 @@ type Props = {
   onHeaderImage: (id: string, image: string | null) => void;
   onNumber: (id: string, field: ChannelNumericField, value: number) => void;
   onLowCutToggle: (id: string, on: boolean) => void;
+  onDualMonoToggle: (id: string, on: boolean) => void;
   onStripSectionResize: (boundary: StripSectionBoundary, event: ReactPointerEvent<HTMLDivElement>) => void;
   onToggle: (id: string, field: "muted" | "solo" | "phantomPower") => void;
 };
@@ -44,15 +45,21 @@ function readableTextColor(hex: string) {
   return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#111" : "#fff";
 }
 
-export function ChannelStrip({ channel, controlLayer, stripSectionSizes, level, selected, silencedBySolo, onSelect, onName, onColor, onHeaderImage, onNumber, onLowCutToggle, onStripSectionResize, onToggle }: Props) {
+export function ChannelStrip({ channel, controlLayer, stripSectionSizes, level, selected, silencedBySolo, onSelect, onName, onColor, onHeaderImage, onNumber, onLowCutToggle, onDualMonoToggle, onStripSectionResize, onToggle }: Props) {
   const hasInputProcessing = channel.type === "mono" || channel.type === "stereo";
   const hasPhantomPower = channel.strip === 0 || channel.strip === 1;
   const levelControl = controlLayer === "gain" ? "fader" : controlLayer;
+  const isDualMono = channel.type === "stereo" && channel.dualMono;
   const fadedByFxLayer = (controlLayer === "fxSend" && channel.fxSend <= 0) || (controlLayer === "fx2Send" && channel.fx2Send <= 0);
   const faders: { title: string; label: string; field: ChannelNumericField; value: number; min?: number; max?: number; formatValue?: (value: number) => string }[] = [
     { title: "Level", label: "Level", field: levelControl, value: channel[levelControl] },
     ...(controlLayer === "fader" && hasInputProcessing ? [
-      { title: "Gain", label: "Gain", field: "gain" as const, value: channel.gain },
+      ...(isDualMono ? [
+        { title: "L Gain", label: `${channel.name} left virtual gain`, field: "dualMonoLeftGain" as const, value: channel.dualMonoLeftGain },
+        { title: "R Gain", label: `${channel.name} right virtual gain`, field: "dualMonoRightGain" as const, value: channel.dualMonoRightGain },
+      ] : [
+        { title: "Gain", label: "Gain", field: "gain" as const, value: channel.gain },
+      ]),
       { title: "Comp", label: "Comp", field: "compressor" as const, value: channel.compressor },
     ] : []),
   ];
@@ -247,6 +254,24 @@ export function ChannelStrip({ channel, controlLayer, stripSectionSizes, level, 
             FX2
           </button>
         </div>
+        {channel.type === "stereo" && (
+          <div className="dual-mono-mode" aria-label={`${channel.name} stereo mode`} onClick={(event) => event.stopPropagation()}>
+            <button
+              className={!channel.dualMono ? "active" : ""}
+              aria-pressed={!channel.dualMono}
+              onClick={() => onDualMonoToggle(channel.id, false)}
+            >
+              Stereo
+            </button>
+            <button
+              className={channel.dualMono ? "active" : ""}
+              aria-pressed={channel.dualMono}
+              onClick={() => onDualMonoToggle(channel.id, true)}
+            >
+              Dual Mono
+            </button>
+          </div>
+        )}
         <div className="strip-body">
           <Meter level={level} />
           <div className={`strip-fader-bank strip-fader-count-${faders.length}`} onClick={(event) => event.stopPropagation()}>

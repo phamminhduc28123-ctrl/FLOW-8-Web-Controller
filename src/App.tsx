@@ -37,6 +37,7 @@ const MAX_MASTER_WIDTH = 560;
 const MIN_CHANNELS_WIDTH = 620;
 const MIN_MIXER_HEIGHT = 280;
 const MIN_SPECTRUM_HEIGHT = 240;
+const MIN_DUAL_MONO_GAIN = 0.001;
 
 type Theme = "dark" | "light";
 type StripSection = "eq" | "lowCut" | "mixer" | "balance";
@@ -53,6 +54,12 @@ type InterfacePreset = {
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
+
+function dualMonoGainsFromGainPan(gain: number, pan: number) {
+  return pan < 0
+    ? { left: gain, right: gain * (1 + pan) }
+    : { left: gain * (1 - pan), right: gain };
+}
 
 const CHANNEL_CONTROL_LAYERS: { field: ChannelControlLayer; label: string }[] = [
   { field: "fader", label: "Main" },
@@ -373,10 +380,33 @@ export default function App() {
   const changeNumber = (id: string, field: ChannelNumericField, value: number) => {
     const ch = mixer.channels.find((c) => c.id === id);
     if (!ch) return;
+    if ((field === "dualMonoLeftGain" || field === "dualMonoRightGain") && ch.type === "stereo") {
+      const left = field === "dualMonoLeftGain" ? value : ch.dualMonoLeftGain;
+      const right = field === "dualMonoRightGain" ? value : ch.dualMonoRightGain;
+      const gain = Math.max(left, right);
+      const pan = gain <= MIN_DUAL_MONO_GAIN ? 0 : (right - left) / gain;
+      markEdit("channel", ch.strip, "gain");
+      markEdit("channel", ch.strip, "pan");
+      updateChannel(id, { [field]: value, gain, pan });
+      sendCommand(channelNumberCommand(ch, "gain", gain));
+      sendCommand(channelNumberCommand(ch, "pan", pan));
+      return;
+    }
     markEdit("channel", ch.strip, field);
     const patch = field === "lowCut" ? { lowCut: value, lowCutOn: true } : { [field]: value };
     updateChannel(id, patch);
     sendCommand(field === "lowCut" ? { type: "lowCut", strip: ch.strip, frequency: value, on: true } : channelNumberCommand(ch, field, value));
+  };
+
+  const setDualMonoMode = (id: string, on: boolean) => {
+    const ch = mixer.channels.find((c) => c.id === id);
+    if (!ch || ch.type !== "stereo" || ch.dualMono === on) return;
+    const { left, right } = dualMonoGainsFromGainPan(ch.gain, ch.pan);
+    updateChannel(id, {
+      dualMono: on,
+      dualMonoLeftGain: left,
+      dualMonoRightGain: right,
+    });
   };
 
   const toggleLowCut = (id: string, on: boolean) => {
@@ -691,6 +721,7 @@ export default function App() {
             onHeaderImage={(id, headerImage) => updateChannel(id, { headerImage })}
             onNumber={changeNumber}
             onLowCutToggle={toggleLowCut}
+            onDualMonoToggle={setDualMonoMode}
             onToggle={(id, field) => {
               const ch = mixer.channels.find((c) => c.id === id);
               if (!ch) return;

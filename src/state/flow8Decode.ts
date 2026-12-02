@@ -22,6 +22,12 @@ const isBus = (strip: number) =>
   strip === STRIP.main || strip === STRIP.mon1 || strip === STRIP.mon2 || strip === STRIP.fx1 || strip === STRIP.fx2;
 const isFxBus = (strip: number) => strip === STRIP.fx1 || strip === STRIP.fx2;
 
+function dualMonoGainsFromGainPan(gain: number, pan: number) {
+  return pan < 0
+    ? { dualMonoLeftGain: gain, dualMonoRightGain: gain * (1 + pan) }
+    : { dualMonoLeftGain: gain * (1 - pan), dualMonoRightGain: gain };
+}
+
 /** Decodes a live parameter frame: `[type] [01] [strip] [data…] [sum]`. */
 export function decodeParameterFrame(d: Uint8Array): MixerUpdate[] {
   if (d.length < 5) return [];
@@ -233,7 +239,15 @@ export function applyMixerUpdates(
       if (isBusy("channel", u.strip, field)) continue;
       if (u.kind === "channelToggle" && u.field === "muted" && muteLocked) continue;
       const value = u.kind === "channelNumber" ? u.value : u.on;
-      channels = channels.map((c) => (c.strip === u.strip && c[field] !== value ? { ...c, [field]: value } : c));
+      channels = channels.map((c) => {
+        if (c.strip !== u.strip || c[field] === value) return c;
+        if (c.dualMono && (field === "gain" || field === "pan")) {
+          const gain = field === "gain" ? value as number : c.gain;
+          const pan = field === "pan" ? value as number : c.pan;
+          return { ...c, [field]: value, ...dualMonoGainsFromGainPan(gain, pan) };
+        }
+        return { ...c, [field]: value };
+      });
     } else if (u.kind === "busLevel") {
       if (isBusy("bus", u.strip, "fader")) continue;
       buses = buses.map((b) => (b.strip === u.strip && b.fader !== u.value ? { ...b, fader: u.value } : b));
