@@ -14,3 +14,4 @@ Web Controller for FLOW 8, optimized for Chrome:
 + Routing for Headphone, Monitor 1/2, BT/ÚSB
 + Routing From PC: USB1/2, USB 3/4
 + Snapshot Library Function?
++ MacOS and Window shortcut test
