@@ -1,0 +1,1 @@
+{"name":"flow8-ble-bridge","private":true,"type":"module","version":"1.0.0","dependencies":{"@stoprocent/noble":"^2.8.0","ws":"^8.23.0"}}

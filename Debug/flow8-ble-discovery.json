@@ -1,0 +1,43 @@
+{
+  "deviceName": "FLOW 8 LE",
+  "deviceId": "V2R3isT2cmntICuNh+wtwg==",
+  "characteristics": [],
+  "logs": [
+    {
+      "id": "1",
+      "timestamp": 1795785580020,
+      "direction": "system",
+      "text": "Requesting Bluetooth device…"
+    },
+    {
+      "id": "2",
+      "timestamp": 1795785586183,
+      "direction": "system",
+      "text": "Connecting to FLOW 8 LE…"
+    },
+    {
+      "id": "3",
+      "timestamp": 1795785586575,
+      "direction": "system",
+      "text": "Connected. Discovering services…"
+    },
+    {
+      "id": "4",
+      "timestamp": 1795785586815,
+      "direction": "system",
+      "text": "Found 1 accessible service(s)."
+    },
+    {
+      "id": "5",
+      "timestamp": 1795785586817,
+      "direction": "system",
+      "text": "Discovered 3 characteristic(s)."
+    },
+    {
+      "id": "6",
+      "timestamp": 1795785616400,
+      "direction": "error",
+      "text": "Disconnected unexpectedly."
+    }
+  ]
+}

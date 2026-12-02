@@ -1,0 +1,687 @@
+FLOW 8 Bluetooth Connection Details
+
+Last updated: 2026-11-27
+
+Current connection choices
+- Connect Flow 8 opens the browser's Bluetooth device picker. Select FLOW 8 LE.
+- Connect with BLE bridge uses the local bridge to discover and connect to the mixer.
+  Start it with `npm run bridge` if it is not running. On a fresh installation, first
+  install its separate dependencies with `npm install --prefix bridge`. Disconnect
+  before switching paths.
+- On macOS, browser Bluetooth may not receive mixer notifications. Use the bridge to
+  read EQ settings accurately. Both paths control the same EQ built into the mixer.
+
+Earlier connection investigation (historical)
+The web app can connect to the FLOW 8 BLE device at the Web Bluetooth/GATT level. It can discover the proprietary FLOW 8 control service, read two readable characteristics, and write to the writable characteristic. The mixer still disconnects after roughly 30 seconds because the app does not yet know/send the proprietary FLOW Mix initialization/session handshake used by the official native app.
+
+The missing piece is not basic pairing or service discovery anymore. The missing piece is the FLOW 8 application-layer BLE protocol, especially the first write(s) sent by the official FLOW Mix app after connecting.
+
+
+Device Identity
+
+BLE control device name:
+FLOW 8 LE
+
+Important distinction:
+1. Bluetooth audio
+   - Used for audio streaming.
+   - Not used for mixer control.
+   - Not useful for this Web Bluetooth controller.
+
+2. Bluetooth LE / app control
+   - Device name: FLOW 8 LE.
+   - Used by the official FLOW Mix app.
+   - Required for mixer control.
+   - This is what the web app must connect to.
+
+The official FLOW Mix app from the App Store connects to the mixer successfully, confirming that the mixer itself is working and accepts native-app control sessions.
+
+
+Advertising / Discovery Information
+
+Discovered BLE advertising information:
+- Connectable: Yes
+- Advertising type: Legacy
+- Advertising interval: approximately 253 ms
+
+Important advertised 128-bit service UUID:
+14839ad4-8d7e-415c-9a42-167340cf2339
+
+This service UUID must be included in Web Bluetooth optionalServices. Chrome hides custom BLE GATT services unless their UUIDs are requested before connecting.
+
+32-bit service data UUID shown by scanner:
+14839ad4-0000-1000-8000-00805f9b34fb
+
+Service data:
+UUID: 0x14839AD4
+Data: 0x007437B53C6B6F
+
+Observed advertisement hex:
+0x11073923CF407316429A5C417E8DD49A83140C20D49A8314007437B53C6B6F0A09464C4F572038204C45
+
+Decoded advertisement notes:
+- The 128-bit service UUID appears in little-endian advertisement form.
+- Displayed service UUID: 14839ad4-8d7e-415c-9a42-167340cf2339
+- Local name: FLOW 8 LE
+
+
+Web Bluetooth Request Settings
+
+Current device filter:
+filters: [{ namePrefix: "FLOW 8" }]
+
+Required optional service:
+14839ad4-8d7e-415c-9a42-167340cf2339
+
+BLE MIDI service was also added as an optional service candidate:
+03b80e5a-ede8-4b33-a751-6ce34ec4c700
+
+BLE MIDI characteristic candidate:
+7772e5db-3868-4112-a1a9-f2669d106bf3
+
+Result: the FLOW 8 discovery data shows the actual active control service is the proprietary FLOW 8 service, not BLE MIDI.
+
+Code location:
+src/bluetooth/flow8Client.ts
+
+
+Confirmed GATT Service And Characteristics
+
+Confirmed primary service:
+14839ad4-8d7e-415c-9a42-167340cf2339
+
+Confirmed characteristics:
+
+1. Writable / claimed notify characteristic
+Service UUID:
+14839ad4-8d7e-415c-9a42-167340cf2339
+
+Characteristic UUID:
+0034594a-a8e7-4b1a-a6b1-cd5243059a57
+
+Properties:
+- read: false
+- write: true
+- writeWithoutResponse: false
+- notify: true
+- indicate: false
+
+Descriptors:
+none
+
+Notes:
+- This is the likely command/init/write characteristic.
+- Chrome reports notify=true, but startNotifications fails because no descriptors are exposed.
+- Subscribe attempt result: GATT Error: Not supported.
+- The lack of CCCD descriptor explains why Web Bluetooth cannot subscribe despite the notify flag.
+
+
+2. Readable characteristic A
+Service UUID:
+14839ad4-8d7e-415c-9a42-167340cf2339
+
+Characteristic UUID:
+0035594a-a8e7-4b1a-a6b1-cd5243059a57
+
+Properties:
+- read: true
+- write: false
+- writeWithoutResponse: false
+- notify: false
+- indicate: false
+
+Descriptors:
+none
+
+Observed read value:
+09 00
+
+
+3. Readable characteristic B
+Service UUID:
+14839ad4-8d7e-415c-9a42-167340cf2339
+
+Characteristic UUID:
+0036594a-a8e7-4b1a-a6b1-cd5243059a57
+
+Properties:
+- read: true
+- write: false
+- writeWithoutResponse: false
+- notify: false
+- indicate: false
+
+Descriptors:
+none
+
+Observed read value:
+E5 2D
+
+
+Connection Behavior Observed In Debug Exports
+
+Initial failure mode:
+- App connected to FLOW 8 LE.
+- Discovery returned: No Services found in device.
+- Cause: custom service UUID was not accessible until added to optionalServices.
+
+After adding the FLOW 8 service UUID:
+- App connects to FLOW 8 LE.
+- App discovers 1 accessible service.
+- App discovers 3 characteristics.
+- App reads the two readable characteristics successfully.
+- App writes test payloads to the writable characteristic successfully.
+- Mixer disconnects unexpectedly after roughly 29-30 seconds.
+
+This means the Web Bluetooth connection is real, but the mixer is not accepting the app as a valid FLOW Mix control session.
+
+
+Important Debug JSON Files And What They Showed
+
+Debug/flow8-ble-discovery_002.json
+- Service discovered: 14839ad4-8d7e-415c-9a42-167340cf2339
+- Characteristics discovered:
+  - 0034594a-a8e7-4b1a-a6b1-cd5243059a57 (write, notify)
+  - 0035594a-a8e7-4b1a-a6b1-cd5243059a57 (read)
+  - 0036594a-a8e7-4b1a-a6b1-cd5243059a57 (read)
+- Auto-subscribe attempt failed:
+  Subscribe failed: GATT Error: Not supported.
+- Mixer disconnected unexpectedly.
+
+Debug/flow8-ble-discovery_003.json
+- Reads succeeded:
+  - 0035594a... -> 09 00
+  - 0036594a... -> E5 2D
+- Read heartbeat was started on 0035594a...
+- Heartbeat reads succeeded.
+- Mixer still disconnected unexpectedly after roughly 29 seconds.
+
+Debug/flow8-ble-discovery_9000.json
+- Manual write of 09 00 to 0034594a... succeeded.
+- Repeated manual writes of 09 00 succeeded.
+- Mixer still disconnected unexpectedly.
+
+Debug/flow8-ble-discovery_E52D.json
+- Manual write of E5 2D to 0034594a... succeeded.
+- Repeated manual writes of E5 2D succeeded.
+- Mixer still disconnected unexpectedly.
+
+
+Interpretation
+
+Confirmed:
+- Web Bluetooth can connect to FLOW 8 LE.
+- Web Bluetooth can access the proprietary FLOW 8 service.
+- Web Bluetooth can read from both readable characteristics.
+- Web Bluetooth can write to the writable characteristic.
+
+Not confirmed / still unknown:
+- The correct official FLOW Mix initialization payload(s).
+- The correct keepalive/session payload(s).
+- How the official app receives mixer state, because notification subscription is not working through Web Bluetooth due to missing descriptors.
+- Whether Web Bluetooth can fully replicate the official app if the protocol depends on BLE behavior not exposed by Chrome.
+
+Most likely reason for disconnect:
+The mixer expects a proprietary application-layer handshake on characteristic 0034594a-a8e7-4b1a-a6b1-cd5243059a57. The official FLOW Mix app sends this handshake; the web app does not yet know it.
+
+Simple test payloads are not enough:
+- 09 00 did not keep the connection alive.
+- E5 2D did not keep the connection alive.
+- A read heartbeat did not keep the connection alive.
+
+
+Current App Debug Tools Added
+
+Bluetooth client features:
+- DEFAULT_OPTIONAL_SERVICES includes the FLOW 8 proprietary service UUID.
+- BLE MIDI UUIDs are included as optional candidate services.
+- Distinct no-services status added.
+- Discovered characteristics are preserved after disconnect for export.
+- Last read values are stored in snapshot.lastReads.
+- All readable characteristics are read after discovery.
+- Read heartbeat can keep polling a readable characteristic.
+- Manual raw writes are supported.
+- Write sequences are supported.
+- Manual write keepalive is supported.
+- Disconnect logs include approximate connection lifetime.
+
+Debug panel features:
+- Displays service and characteristic UUIDs.
+- Displays properties and descriptors.
+- Displays last read values.
+- Exports status, characteristics, subscribed list, lastReads, and logs.
+- Auto-selects the first writable characteristic.
+- Allows "Use read as write" for manual protocol experiments.
+- Allows manual raw write.
+- Allows write sequence testing, one hex payload per line.
+- Allows start/stop write keepalive testing.
+
+
+Why Official FLOW Mix Works But Web App Does Not Yet
+
+The official app likely does the following:
+1. Connects to FLOW 8 LE.
+2. Discovers service 14839ad4-8d7e-415c-9a42-167340cf2339.
+3. Reads the two readable characteristics.
+4. Writes one or more proprietary init/session/auth payloads to 0034594a-a8e7-4b1a-a6b1-cd5243059a57.
+5. Starts state sync/control traffic.
+6. Keeps the session alive with expected traffic.
+
+The web app currently reaches step 3 and can perform manual writes, but does not know the official payloads for step 4.
+
+
+Recommended Next Reverse-Engineering Steps
+
+Best option: capture the official FLOW Mix app BLE traffic.
+
+Option 1: Android HCI snoop log
+- Install FLOW Mix on an Android device.
+- Enable Developer Options.
+- Enable Bluetooth HCI snoop logging.
+- Connect the official FLOW Mix app to the mixer.
+- Export/pull the HCI log.
+- Open it in Wireshark.
+- Filter for GATT writes to characteristic 0034594a-a8e7-4b1a-a6b1-cd5243059a57.
+- Extract the first 5-10 seconds of write payloads after connection.
+
+Option 2: BLE sniffer hardware
+- Use an nRF52840 dongle or similar BLE sniffer.
+- Capture the official app connecting to the mixer.
+- Analyze in Wireshark.
+- Extract writes to 0034594a-a8e7-4b1a-a6b1-cd5243059a57.
+
+Option 3: iPhone/macOS packet logging
+- Possible in some cases, but usually harder than Android HCI logs or hardware sniffing.
+
+Once official payloads are captured:
+1. Add an explicit "FLOW Mix init handshake" to the web app.
+2. Replay the captured initial writes to 0034594a...
+3. Check whether the mixer stays connected beyond 30 seconds.
+4. Decode state/meter packets if exposed.
+5. Implement real mixer commands.
+
+
+Spectrum Analyzer Notes
+
+True per-channel spectrum analyzer:
+- Only possible if the mixer exposes per-channel audio, spectrum bins, or enough meter/spectrum data through BLE or another accessible channel.
+- The current BLE reads only show two 2-byte values and do not provide spectrum data.
+- The official app may receive meter/state data after handshake, but this is not yet known.
+
+Stereo output spectrum analyzer:
+- More realistic if the FLOW 8 is available to Chrome as a USB audio input/interface.
+- The web app could use the Web Audio API to analyze stereo audio from the mixer.
+- This would be a main/stereo spectrum, not isolated per-channel spectrum unless the browser exposes multi-channel USB audio in a usable way.
+
+Microphone-based spectrum:
+- Technically easy but not recommended for this project.
+- It analyzes room/laptop mic audio, not the mixer's internal channels.
+
+Conclusion on spectrum:
+- Do not implement fake per-channel spectrum.
+- Implement real spectrum only after confirming a real data source: BLE meter/spectrum protocol, USB audio input, or browser-accessible mixer audio.
+
+
+Open Questions
+
+1. What exact payloads does the official FLOW Mix app write immediately after connecting?
+2. Does the official app receive state through GATT notifications, reads, or a different BLE mechanism?
+3. Can Chrome Web Bluetooth access enough of the protocol to fully control the mixer?
+4. Does the mixer expose any meter or spectrum data after the proprietary handshake?
+5. If BLE state sync is not available in Chrome, should the app use USB/Web Audio for spectrum visualization separately from BLE control?
+
+
+Current Practical Status
+
+Connection status:
+Partially connected at BLE/GATT level, but not accepted as a valid FLOW Mix control session.
+
+Service discovery:
+Working.
+
+Characteristic discovery:
+Working.
+
+Reads:
+Working.
+
+Writes:
+Working at GATT level.
+
+Notifications:
+Not working in Chrome because no descriptors/CCCD are exposed.
+
+Mixer control:
+Not implemented because the command protocol and init handshake are unknown.
+
+Most important next data needed:
+Official FLOW Mix app BLE write payloads to 0034594a-a8e7-4b1a-a6b1-cd5243059a57 during the first seconds after connection.
+
+
+FLOW 8 BLE Protocol Findings, 7 Nov 2026
+
+This section records separate protocol findings supplied later. It builds on the community research in:
+https://github.com/abelroes/flow-8-midi
+
+Especially:
+https://github.com/abelroes/flow-8-midi/blob/main/docs/flow8-midi-implementation.md
+
+These findings correct the community documentation's wrong conclusions about authentication. They were verified on a unit using host handshake:
+35 01 38 ...
+
+Raw data references:
+- ble/automap.json: MIDI CC to BLE message for every parameter.
+- ble/calib.json: MIDI value 0-127 to BLE value for each parameter type.
+
+The map was generated automatically. The app sent documented MIDI CCs over USB and recorded what the mixer reported over BLE at the same time.
+
+
+Transport
+
+Device:
+FLOW 8 LE
+
+Service:
+14839ad4-8d7e-415c-9a42-167340cf2339
+
+Characteristic:
+0034594a-a8e7-4b1a-a6b1-cd5243059a57
+
+Characteristic behavior:
+- write with response
+- notify
+
+Frame format:
+[type] [0x01] [data...] [sum]
+
+Checksum:
+sum = sum of all preceding bytes mod 256
+
+The mixer answers/echoes every write with a notification carrying the same content.
+
+Only one BLE client can be connected at a time.
+
+
+Pairing Correction
+
+0x39 is not a static key.
+
+In the native FLOW Mix library, 0x39 is handshake_client.id:
+- a 16-byte client ID
+- generated once by the app
+- stored in client_id.json
+
+0x35 is handshake_host. It contains:
+- id
+- firmware_buildnr
+- pairing_any
+- protocol_version
+- an "is in pairing process" byte
+
+The mixer only accepts a paired ID.
+
+Unknown ID behavior:
+- write rejected with GATT error 0x0E, Unlikely Error
+
+Pairing a new client:
+1. On the mixer, go to MENU > PAIRING > PAIR APP > confirm.
+2. Send:
+   39 01 <16 B id> <sum>
+3. Mixer replies:
+   36 01 37
+4. Mixer remembers the ID.
+
+Verified behavior:
+- Later connections no longer need PAIR APP after a client ID is paired.
+- The mixer remembers only one paired client.
+- Pairing a new client with PAIR APP unpairs the previous one.
+
+
+Session Sequence
+
+1. Client handshake:
+39 01 <id> <sum>
+
+Expected reply:
+36 01 37
+
+2. Request full state:
+37 01 38
+
+Expected reply:
+full state 0x38 in 4 parts:
+38 04 01 <part> ...
+
+3. Request snapshot names:
+07 01 08
+
+Expected reply:
+snapshot names 0x27, length + text
+
+4. Start metering:
+21 01 08 40 41 42 43 c4 c5 c6 cf 00 00 00 00 00 00 00 <sum>
+
+Expected behavior:
+- echo
+- starts metering 0x22, approximately every 300 ms
+
+
+Strip Addresses
+
+ID range 00-06:
+- 00: CH 1
+- 01: CH 2
+- 02: CH 3
+- 03: CH 4
+- 04: CH 5/6
+- 05: CH 7/8
+- 06: USB/BT
+
+Monitor buses:
+- 0a: MON 1
+- 0b: MON 2
+
+FX buses / FX slots:
+- 0c: FX 1
+- 0d: FX 2
+
+Main:
+- 0f: MAIN
+
+
+Messages
+
+Same format in both directions. The mixer also sends these messages when a physical control is moved.
+
+Type 06:
+Format: 06 01 <strip> <target> <v>
+Meaning: level
+Targets:
+- 0f: fader to MAIN
+- 0a/0b: send MON1/2
+- 0c/0d: send FX1/2
+- for buses, target = the bus's own ID
+
+Type 00:
+Format: 00 01 <strip> <v>
+Meaning: pan / balance
+
+Type 01:
+Format: 01 01 <strip> <0/1>
+Meaning: solo
+
+Type 08:
+Format: 08 01 <strip> <0/1>
+Meaning: mute
+Note: for 0c/0d this is FX mute
+
+Type 02:
+Format: 02 01 <strip> <v>
+Meaning: gain
+
+Type 04:
+Format: 04 01 <strip> <f16> <v16>
+Meaning: low cut, Hz, 16 bit
+
+Type 13:
+Format: 13 01 <strip> <v>
+Meaning: compressor, value 0-255
+
+Type 09:
+Format: 09 01 <strip> <band> <f16> <q> <v>
+Meaning: channel EQ
+Bands 0-3:
+- 100 Hz: 00 64
+- 500 Hz: 01 f4
+- 2 kHz: 07 d0
+- 12 kHz: 2e e0
+
+Type 03:
+Format: 03 01 <bus> <band> <f16> <q> <v>
+Meaning: 9-band bus EQ, 63 Hz ... 16 kHz
+
+Type 14:
+Format: 14 01 <bus> <v>
+Meaning: limiter
+
+Type 11:
+Format: 11 01 <fx> <p1> <p2> 00 01
+Meaning: FX parameters
+
+Type 31:
+Format: 31 01 <fx> <preset 0-15>
+Meaning: FX preset
+
+
+Other Commands From The FLOW Mix Library
+
+Type 40:
+Format: 40 01 <bpm lo> <bpm hi>
+Meaning: FX tempo in BPM, 16 bit little-endian
+Verified: yes, echo + state offset 0x182
+
+Type 15:
+Format: 15 01 <strip> <0/1>
+Meaning: 48 V phantom power
+Verified: yes, flag 0x08 in the channel flags
+
+Type 20:
+Format: 20 01 <index 0-15>
+Meaning: load snapshot, snapshot 1 = index 0
+Verified: yes
+
+Type 25:
+Format: 25 01 <id> 01 <v>
+Meaning: settings
+Known IDs:
+- 09: CH 5/6 <- USB 1/2
+- 0a: CH 7/8 <- USB 3/4
+Verified: yes, CH 5/6
+
+Type 21:
+Format: 21 01 ...
+Meaning: MeterRequest / metering
+Verified: not specified
+
+
+Value Scales, MIDI 0-127 To BLE
+
+Level, type 06:
+- BLE range: 0-255
+- Non-linear
+- MIDI 0 = 0
+- MIDI 64 = 0x40
+- MIDI 127 = 0xff
+- Full table in calib.json
+
+Pan, type 00:
+- BLE range: 0-254
+- center approximately 0x7f
+
+EQ, types 09 and 03:
+- BLE range: 0-254
+- center 0x7f = 0 dB
+
+Gain, type 02:
+- BLE range: 0x50-0xf0
+
+Low cut, type 04:
+- BLE value: 16-bit Hz
+- Range: 20-600 Hz
+
+Compressor, type 13:
+- BLE range: 0-255
+
+Limiter, type 14:
+- BLE range: 0x3c-0x78
+
+FX parameter 1, type 11:
+- BLE range: 0-100
+
+
+MIDI USB Verified Deviation From Manual
+
+Program Change:
+- byte N = snapshot/preset N
+- the mixer ignores 0
+
+
+Implications For This Web App
+
+The earlier 30-second disconnect is likely caused by an unpaired or missing client ID handshake.
+
+The web app needs to implement:
+1. Persistent 16-byte client ID storage in localStorage or IndexedDB.
+2. Pairing workflow instructions: user must enable MENU > PAIRING > PAIR APP on the mixer when pairing a new web client.
+3. Send handshake_client:
+   39 01 <16-byte client id> <sum>
+4. Confirm reply:
+   36 01 37
+5. Request full state:
+   37 01 38
+6. Request snapshot names:
+   07 01 08
+7. Send MeterRequest 0x21 if metering is wanted.
+8. Encode all mixer controls using frame format and checksum.
+
+Potential issue:
+The current Web Bluetooth logs showed that Chrome could write and read, but could not subscribe because descriptors were not exposed. These protocol findings state the mixer echoes every write with a notification. If Chrome cannot subscribe to notifications, the app may still be able to control the mixer by writing commands, but state sync/metering may be limited unless notifications become available after a valid paired handshake or Chrome exposes them differently after pairing.
+
+
+Channel EQ controls
+
+Select a channel and drag its four numbered EQ points on the spectrum; arrow keys also
+work. Each band has a 20-20000 Hz frequency and -15 to +15 dB gain. Changes are
+automatically sent while dragging using type 09. Unverified bands and the curve are
+dashed: their values are last-known or defaults, not necessarily the current mixer
+settings. Editing an unverified band writes the chosen frequency and gain together
+with its last-known or default Q to the mixer. Once mixer readback is received the
+display updates automatically. After reconnecting, no offline values are sent until
+the user edits a band. Reset EQ immediately sends zero gain for all four bands of the
+selected channel, retaining the displayed frequencies and Q values even when
+unverified. Write failures are shown on the analyzer. The yellow
+curve is an estimated response for the selected channel, on its own +/-30 dB scale.
+
+The white spectrum line visualizes the actual mixer USB signal. The yellow post-EQ line is a
+local estimate obtained by applying the displayed EQ response to that signal's
+spectrum; it does not change audio. In Streaming mode the USB main mix already
+includes the mixer's EQ and other processing, so this is not a measurement of a
+true pre/post pair or an isolated channel. In Recording mode browsers only access
+the first two USB channels.
+Computer monitoring is off by default. To hear it, select a named non-FLOW 8 output and
+start monitoring; the starting volume is 10%. Use headphones to avoid feedback. The
+default output and FLOW 8 outputs cannot be selected, but speakers can still cause
+acoustic feedback. Monitoring stops when the input or selected output disappears.
+Computer monitoring plays the mixer USB signal without adding EQ.
+
+The BLE state dump's EQ gain, frequency and Q locations follow the public protocol
+parser below, but have not been independently verified on this mixer. A complete dump,
+channel-state message, or live EQ notification supplies the actual settings. The BLE
+bridge is required for readback where Web Bluetooth cannot receive notifications.
+The yellow curve is an estimate, not a measured or hardware-verified response.
+Hardware testing is required.
+
+Protocol references:
+https://github.com/lachyn/flow8-remote/blob/main/docs/ble/automap.json
+https://github.com/LetsKetchup/flow8-web-remote/blob/main/docs/MANUAL.md
+https://github.com/NanamiKite/FLOW-8-PC-Controller/blob/main/crates/flow8-protocol/src/lib.rs

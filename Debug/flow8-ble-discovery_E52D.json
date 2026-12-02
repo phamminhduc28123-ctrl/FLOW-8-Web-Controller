@@ -1,0 +1,470 @@
+{
+  "deviceName": "FLOW 8 LE",
+  "deviceId": "V2R3isT2cmntICuNh+wtwg==",
+  "status": "unexpected",
+  "characteristics": [
+    {
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "descriptors": [],
+      "properties": {
+        "read": false,
+        "write": true,
+        "writeWithoutResponse": false,
+        "notify": true,
+        "indicate": false
+      }
+    },
+    {
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "descriptors": [],
+      "properties": {
+        "read": true,
+        "write": false,
+        "writeWithoutResponse": false,
+        "notify": false,
+        "indicate": false
+      }
+    },
+    {
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0036594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "descriptors": [],
+      "properties": {
+        "read": true,
+        "write": false,
+        "writeWithoutResponse": false,
+        "notify": false,
+        "indicate": false
+      }
+    }
+  ],
+  "subscribed": [],
+  "lastReads": {
+    "14839ad4-8d7e-415c-9a42-167340cf2339|0035594a-a8e7-4b1a-a6b1-cd5243059a57": "09 00",
+    "14839ad4-8d7e-415c-9a42-167340cf2339|0036594a-a8e7-4b1a-a6b1-cd5243059a57": "E5 2D"
+  },
+  "logs": [
+    {
+      "id": "1",
+      "timestamp": 1795786122225,
+      "direction": "system",
+      "text": "Requesting Bluetooth device…"
+    },
+    {
+      "id": "2",
+      "timestamp": 1795786126659,
+      "direction": "system",
+      "text": "Connecting to FLOW 8 LE…"
+    },
+    {
+      "id": "3",
+      "timestamp": 1795786126947,
+      "direction": "system",
+      "text": "Connected. Discovering services…"
+    },
+    {
+      "id": "4",
+      "timestamp": 1795786127185,
+      "direction": "system",
+      "text": "Found 1 accessible service(s)."
+    },
+    {
+      "id": "5",
+      "timestamp": 1795786127191,
+      "direction": "error",
+      "text": "Descriptors of 0034594a-a8e7-4b1a-a6b1-cd5243059a57: NotFoundError: No Descriptors found in Characteristic.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "6",
+      "timestamp": 1795786127191,
+      "direction": "system",
+      "text": "Characteristic 0034594a-a8e7-4b1a-a6b1-cd5243059a57 (write, notify), descriptors: none",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "7",
+      "timestamp": 1795786127193,
+      "direction": "error",
+      "text": "Descriptors of 0035594a-a8e7-4b1a-a6b1-cd5243059a57: NotFoundError: No Descriptors found in Characteristic.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "8",
+      "timestamp": 1795786127193,
+      "direction": "system",
+      "text": "Characteristic 0035594a-a8e7-4b1a-a6b1-cd5243059a57 (read), descriptors: none",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "9",
+      "timestamp": 1795786127198,
+      "direction": "error",
+      "text": "Descriptors of 0036594a-a8e7-4b1a-a6b1-cd5243059a57: NotFoundError: No Descriptors found in Characteristic.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0036594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "10",
+      "timestamp": 1795786127198,
+      "direction": "system",
+      "text": "Characteristic 0036594a-a8e7-4b1a-a6b1-cd5243059a57 (read), descriptors: none",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0036594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "11",
+      "timestamp": 1795786127198,
+      "direction": "system",
+      "text": "Discovered 3 characteristic(s)."
+    },
+    {
+      "id": "12",
+      "timestamp": 1795786127303,
+      "direction": "read",
+      "text": "READ (2 bytes)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "09 00"
+    },
+    {
+      "id": "13",
+      "timestamp": 1795786127423,
+      "direction": "read",
+      "text": "READ (2 bytes)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0036594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "E5 2D"
+    },
+    {
+      "id": "14",
+      "timestamp": 1795786127426,
+      "direction": "system",
+      "text": "Started read heartbeat on 0035594a-a8e7-4b1a-a6b1-cd5243059a57.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "15",
+      "timestamp": 1795786137536,
+      "direction": "read",
+      "text": "READ (2 bytes)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "09 00"
+    },
+    {
+      "id": "16",
+      "timestamp": 1795786147554,
+      "direction": "read",
+      "text": "READ (2 bytes)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "09 00"
+    },
+    {
+      "id": "17",
+      "timestamp": 1795786156802,
+      "direction": "error",
+      "text": "Disconnected unexpectedly."
+    },
+    {
+      "id": "18",
+      "timestamp": 1795786169458,
+      "direction": "system",
+      "text": "Requesting Bluetooth device…"
+    },
+    {
+      "id": "19",
+      "timestamp": 1795786174067,
+      "direction": "system",
+      "text": "Connecting to FLOW 8 LE…"
+    },
+    {
+      "id": "20",
+      "timestamp": 1795786174466,
+      "direction": "system",
+      "text": "Connected. Discovering services…"
+    },
+    {
+      "id": "21",
+      "timestamp": 1795786174767,
+      "direction": "system",
+      "text": "Found 1 accessible service(s)."
+    },
+    {
+      "id": "22",
+      "timestamp": 1795786174775,
+      "direction": "error",
+      "text": "Descriptors of 0034594a-a8e7-4b1a-a6b1-cd5243059a57: NotFoundError: No Descriptors found in Characteristic.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "23",
+      "timestamp": 1795786174775,
+      "direction": "system",
+      "text": "Characteristic 0034594a-a8e7-4b1a-a6b1-cd5243059a57 (write, notify), descriptors: none",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "24",
+      "timestamp": 1795786174777,
+      "direction": "error",
+      "text": "Descriptors of 0035594a-a8e7-4b1a-a6b1-cd5243059a57: NotFoundError: No Descriptors found in Characteristic.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "25",
+      "timestamp": 1795786174777,
+      "direction": "system",
+      "text": "Characteristic 0035594a-a8e7-4b1a-a6b1-cd5243059a57 (read), descriptors: none",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "26",
+      "timestamp": 1795786174780,
+      "direction": "error",
+      "text": "Descriptors of 0036594a-a8e7-4b1a-a6b1-cd5243059a57: NotFoundError: No Descriptors found in Characteristic.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0036594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "27",
+      "timestamp": 1795786174780,
+      "direction": "system",
+      "text": "Characteristic 0036594a-a8e7-4b1a-a6b1-cd5243059a57 (read), descriptors: none",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0036594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "28",
+      "timestamp": 1795786174780,
+      "direction": "system",
+      "text": "Discovered 3 characteristic(s)."
+    },
+    {
+      "id": "29",
+      "timestamp": 1795786175005,
+      "direction": "read",
+      "text": "READ (2 bytes)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "09 00"
+    },
+    {
+      "id": "30",
+      "timestamp": 1795786175124,
+      "direction": "read",
+      "text": "READ (2 bytes)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0036594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "E5 2D"
+    },
+    {
+      "id": "31",
+      "timestamp": 1795786175127,
+      "direction": "system",
+      "text": "Started read heartbeat on 0035594a-a8e7-4b1a-a6b1-cd5243059a57.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "32",
+      "timestamp": 1795786181635,
+      "direction": "out",
+      "text": "WRITE (2 bytes) [9, 0]",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "09 00"
+    },
+    {
+      "id": "33",
+      "timestamp": 1795786185296,
+      "direction": "read",
+      "text": "READ (2 bytes)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "09 00"
+    },
+    {
+      "id": "34",
+      "timestamp": 1795786188715,
+      "direction": "out",
+      "text": "WRITE (2 bytes) [9, 0]",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "09 00"
+    },
+    {
+      "id": "35",
+      "timestamp": 1795786195225,
+      "direction": "read",
+      "text": "READ (2 bytes)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "09 00"
+    },
+    {
+      "id": "36",
+      "timestamp": 1795786204232,
+      "direction": "error",
+      "text": "Disconnected unexpectedly."
+    },
+    {
+      "id": "37",
+      "timestamp": 1795786250745,
+      "direction": "system",
+      "text": "Requesting Bluetooth device…"
+    },
+    {
+      "id": "38",
+      "timestamp": 1795786252193,
+      "direction": "system",
+      "text": "Connecting to FLOW 8 LE…"
+    },
+    {
+      "id": "39",
+      "timestamp": 1795786254028,
+      "direction": "system",
+      "text": "Connected. Discovering services…"
+    },
+    {
+      "id": "40",
+      "timestamp": 1795786254267,
+      "direction": "system",
+      "text": "Found 1 accessible service(s)."
+    },
+    {
+      "id": "41",
+      "timestamp": 1795786254269,
+      "direction": "error",
+      "text": "Descriptors of 0034594a-a8e7-4b1a-a6b1-cd5243059a57: NotFoundError: No Descriptors found in Characteristic.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "42",
+      "timestamp": 1795786254269,
+      "direction": "system",
+      "text": "Characteristic 0034594a-a8e7-4b1a-a6b1-cd5243059a57 (write, notify), descriptors: none",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "43",
+      "timestamp": 1795786254271,
+      "direction": "error",
+      "text": "Descriptors of 0035594a-a8e7-4b1a-a6b1-cd5243059a57: NotFoundError: No Descriptors found in Characteristic.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "44",
+      "timestamp": 1795786254271,
+      "direction": "system",
+      "text": "Characteristic 0035594a-a8e7-4b1a-a6b1-cd5243059a57 (read), descriptors: none",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "45",
+      "timestamp": 1795786254275,
+      "direction": "error",
+      "text": "Descriptors of 0036594a-a8e7-4b1a-a6b1-cd5243059a57: NotFoundError: No Descriptors found in Characteristic.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0036594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "46",
+      "timestamp": 1795786254275,
+      "direction": "system",
+      "text": "Characteristic 0036594a-a8e7-4b1a-a6b1-cd5243059a57 (read), descriptors: none",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0036594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "47",
+      "timestamp": 1795786254275,
+      "direction": "system",
+      "text": "Discovered 3 characteristic(s)."
+    },
+    {
+      "id": "48",
+      "timestamp": 1795786254385,
+      "direction": "read",
+      "text": "READ (2 bytes)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "09 00"
+    },
+    {
+      "id": "49",
+      "timestamp": 1795786254506,
+      "direction": "read",
+      "text": "READ (2 bytes)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0036594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "E5 2D"
+    },
+    {
+      "id": "50",
+      "timestamp": 1795786254514,
+      "direction": "system",
+      "text": "Started read heartbeat on 0035594a-a8e7-4b1a-a6b1-cd5243059a57.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "51",
+      "timestamp": 1795786258886,
+      "direction": "out",
+      "text": "WRITE (2 bytes) [229, 45]",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "E5 2D"
+    },
+    {
+      "id": "52",
+      "timestamp": 1795786260985,
+      "direction": "out",
+      "text": "WRITE (2 bytes) [229, 45]",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "E5 2D"
+    },
+    {
+      "id": "53",
+      "timestamp": 1795786264585,
+      "direction": "read",
+      "text": "READ (2 bytes)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "09 00"
+    },
+    {
+      "id": "54",
+      "timestamp": 1795786274607,
+      "direction": "read",
+      "text": "READ (2 bytes)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "hex": "09 00"
+    },
+    {
+      "id": "55",
+      "timestamp": 1795786283759,
+      "direction": "error",
+      "text": "Disconnected unexpectedly."
+    }
+  ]
+}

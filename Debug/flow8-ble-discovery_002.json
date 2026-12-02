@@ -1,0 +1,111 @@
+{
+  "deviceName": "FLOW 8 LE",
+  "deviceId": "V2R3isT2cmntICuNh+wtwg==",
+  "status": "unexpected",
+  "characteristics": [
+    {
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "properties": {
+        "read": false,
+        "write": true,
+        "writeWithoutResponse": false,
+        "notify": true,
+        "indicate": false
+      }
+    },
+    {
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "properties": {
+        "read": true,
+        "write": false,
+        "writeWithoutResponse": false,
+        "notify": false,
+        "indicate": false
+      }
+    },
+    {
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0036594a-a8e7-4b1a-a6b1-cd5243059a57",
+      "properties": {
+        "read": true,
+        "write": false,
+        "writeWithoutResponse": false,
+        "notify": false,
+        "indicate": false
+      }
+    }
+  ],
+  "subscribed": [],
+  "logs": [
+    {
+      "id": "1",
+      "timestamp": 1795785751331,
+      "direction": "system",
+      "text": "Requesting Bluetooth device…"
+    },
+    {
+      "id": "2",
+      "timestamp": 1795785755114,
+      "direction": "system",
+      "text": "Connecting to FLOW 8 LE…"
+    },
+    {
+      "id": "3",
+      "timestamp": 1795785755572,
+      "direction": "system",
+      "text": "Connected. Discovering services…"
+    },
+    {
+      "id": "4",
+      "timestamp": 1795785755810,
+      "direction": "system",
+      "text": "Found 1 accessible service(s)."
+    },
+    {
+      "id": "5",
+      "timestamp": 1795785755815,
+      "direction": "system",
+      "text": "Characteristic 0034594a-a8e7-4b1a-a6b1-cd5243059a57 (write, notify)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "6",
+      "timestamp": 1795785755815,
+      "direction": "system",
+      "text": "Characteristic 0035594a-a8e7-4b1a-a6b1-cd5243059a57 (read)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0035594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "7",
+      "timestamp": 1795785755815,
+      "direction": "system",
+      "text": "Characteristic 0036594a-a8e7-4b1a-a6b1-cd5243059a57 (read)",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0036594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "8",
+      "timestamp": 1795785755815,
+      "direction": "system",
+      "text": "Discovered 3 characteristic(s)."
+    },
+    {
+      "id": "9",
+      "timestamp": 1795785755819,
+      "direction": "error",
+      "text": "Subscribe failed: GATT Error: Not supported.",
+      "serviceUuid": "14839ad4-8d7e-415c-9a42-167340cf2339",
+      "characteristicUuid": "0034594a-a8e7-4b1a-a6b1-cd5243059a57"
+    },
+    {
+      "id": "10",
+      "timestamp": 1795785785305,
+      "direction": "error",
+      "text": "Disconnected unexpectedly."
+    }
+  ]
+}
