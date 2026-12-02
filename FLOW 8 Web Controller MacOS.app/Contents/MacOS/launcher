@@ -1,0 +1,32 @@
+#!/bin/zsh
+
+APP_DIR="${0:A:h:h:h:h}"
+LOG_DIR="${TMPDIR:-/tmp}flow8-controller-launcher"
+VITE_LOG="$LOG_DIR/vite.log"
+BRIDGE_LOG="$LOG_DIR/bridge.log"
+URL="http://127.0.0.1:5188/"
+
+mkdir -p "$LOG_DIR"
+
+cd "$APP_DIR" || exit 1
+
+if ! curl -fsS --max-time 1 "$URL" >/dev/null 2>&1; then
+  npm run dev -- --host 127.0.0.1 --port 5188 --strictPort >"$VITE_LOG" 2>&1 &
+fi
+
+if ! nc -z 127.0.0.1 8765 >/dev/null 2>&1; then
+  npm run bridge >"$BRIDGE_LOG" 2>&1 &
+fi
+
+for _ in {1..30}; do
+  if curl -fsS --max-time 1 "$URL" >/dev/null 2>&1; then
+    break
+  fi
+  sleep 0.5
+done
+
+if open -Ra "Google Chrome"; then
+  open -a "Google Chrome" "$URL"
+else
+  open "$URL"
+fi
