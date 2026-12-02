@@ -13,6 +13,7 @@ function channel(id: string, name: string, type: ChannelType, strip: number): Mi
     strip,
     muted: false,
     solo: false,
+    phantomPower: false,
     gain: 0.5,
     lowCutOn: false,
     lowCut: 20,

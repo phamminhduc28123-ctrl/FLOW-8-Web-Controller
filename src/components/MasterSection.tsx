@@ -33,8 +33,8 @@ const LAYER_COLORS: Record<ChannelControlLayer, string> = {
   gain: "var(--accent)",
   fxSend: "#7666d4",
   fx2Send: "#7666d4",
-  monitorSend: "#72b66b",
-  monitor2Send: "#72b66b",
+  monitorSend: "var(--monitor-1-color)",
+  monitor2Send: "var(--monitor-2-color)",
 };
 
 const formatBalance = (value: number) => {
@@ -98,19 +98,19 @@ export function MasterSection({ buses, meters, controlLayer, onLevel, onEqSelect
                   />
                 </div>
                 <div className="master-controls" aria-label={`${selectedBus.name} master controls`}>
-                  <label className="master-control">
-                    <span>Balance</span>
-                    <input
-                      type="range"
+                  <div className="master-balance">
+                    <span>L</span>
+                    <Fader
+                      label={`${selectedBus.name} balance`}
+                      value={selectedBus.balance}
                       min={-1}
                       max={1}
-                      step={0.01}
-                      value={selectedBus.balance}
-                      aria-label={`${selectedBus.name} balance`}
-                      onChange={(event) => onControl(selectedBus.id, "balance", Number(event.target.value))}
+                      hideLabel
+                      formatValue={formatBalance}
+                      onChange={(v) => onControl(selectedBus.id, "balance", v)}
                     />
-                    <strong>{formatBalance(selectedBus.balance)}</strong>
-                  </label>
+                    <span>R</span>
+                  </div>
                 </div>
                 {selectedBus.hasMute && (
                   <button

@@ -19,6 +19,7 @@ export type MixerChannel = {
   strip: number;
   muted: boolean;
   solo: boolean;
+  phantomPower: boolean;
   gain: number;
   lowCutOn: boolean;
   lowCut: number;

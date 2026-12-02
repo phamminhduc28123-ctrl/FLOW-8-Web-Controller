@@ -23,7 +23,7 @@ type Props = {
   onNumber: (id: string, field: ChannelNumericField, value: number) => void;
   onLowCutToggle: (id: string, on: boolean) => void;
   onStripSectionResize: (boundary: StripSectionBoundary, event: ReactPointerEvent<HTMLDivElement>) => void;
-  onToggle: (id: string, field: "muted" | "solo") => void;
+  onToggle: (id: string, field: "muted" | "solo" | "phantomPower") => void;
 };
 
 const CHANNEL_PALETTE = [
@@ -46,6 +46,7 @@ function readableTextColor(hex: string) {
 
 export function ChannelStrip({ channel, controlLayer, stripSectionSizes, level, selected, silencedBySolo, onSelect, onName, onColor, onHeaderImage, onNumber, onLowCutToggle, onStripSectionResize, onToggle }: Props) {
   const hasInputProcessing = channel.type === "mono" || channel.type === "stereo";
+  const hasPhantomPower = channel.strip === 0 || channel.strip === 1;
   const levelControl = controlLayer === "gain" ? "fader" : controlLayer;
   const fadedByFxLayer = (controlLayer === "fxSend" && channel.fxSend <= 0) || (controlLayer === "fx2Send" && channel.fx2Send <= 0);
   const faders: { title: string; label: string; field: ChannelNumericField; value: number; min?: number; max?: number; formatValue?: (value: number) => string }[] = [
@@ -190,6 +191,19 @@ export function ChannelStrip({ channel, controlLayer, stripSectionSizes, level, 
       />
       <div className="strip-mixer">
         <div className="strip-buttons" aria-label={`${channel.name} mute and solo`}>
+          {hasPhantomPower && (
+            <button
+              className={`btn-toggle phantom-power${channel.phantomPower ? " on" : ""}`}
+              aria-pressed={channel.phantomPower}
+              aria-label={`${channel.name} 48V phantom power ${channel.phantomPower ? "on" : "off"}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggle(channel.id, "phantomPower");
+              }}
+            >
+              48V
+            </button>
+          )}
           <button
             className={`btn-toggle${channel.muted ? " on mute" : ""}`}
             aria-pressed={channel.muted}

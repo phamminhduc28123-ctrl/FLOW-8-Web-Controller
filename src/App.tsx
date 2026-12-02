@@ -699,6 +699,9 @@ export default function App() {
               if (field === "solo") {
                 markEdit("channel", ch.strip, "solo");
                 sendCommand(channelToggleCommand(ch, "solo", next));
+              } else if (field === "phantomPower") {
+                markEdit("channel", ch.strip, "phantomPower");
+                sendCommand(channelToggleCommand(ch, "phantomPower", next));
               } else if (!anySolo) {
                 sendMute(ch, next);
               }

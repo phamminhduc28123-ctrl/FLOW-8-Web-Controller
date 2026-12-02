@@ -6,7 +6,7 @@ export type MixerUpdateSource = "live" | "dump";
 /** A change reported by the mixer (echo of a write, a physical control move, or the full state dump). */
 export type MixerUpdate =
   | { kind: "channelNumber"; strip: number; field: ChannelNumericField; value: number }
-  | { kind: "channelToggle"; strip: number; field: "muted" | "solo"; on: boolean }
+  | { kind: "channelToggle"; strip: number; field: "muted" | "solo" | "phantomPower"; on: boolean }
   | { kind: "channelLowCut"; strip: number; on: boolean; frequency: number }
   | { kind: "channelEq"; strip: number; band: number; gain: number; frequency?: number; qCode?: number }
   | { kind: "busEq"; strip: number; band: number; gain: number; frequency?: number; qCode?: number }
@@ -62,6 +62,10 @@ export function decodeParameterFrame(d: Uint8Array): MixerUpdate[] {
         : [];
     case 0x14:
       return d.length === 5 && isBus(strip) ? [{ kind: "busNumber", strip, field: "limiter", value: limiterFromBle(d[3]) }] : [];
+    case 0x15:
+      return d.length === 5 && (strip === STRIP.ch1 || strip === STRIP.ch2)
+        ? [{ kind: "channelToggle", strip, field: "phantomPower", on: d[3] !== 0 }]
+        : [];
     case 0x11:
       return d.length === 8 && isFxBus(strip) && d[3] <= 100 && d[4] <= 1 && d[5] <= 100
         ? [{ kind: "busFxParameters", strip, param1: d[3], param2: d[4] as 0 | 1, param3: d[5], routeFlags: d[6] & 0x07 }]
@@ -105,6 +109,7 @@ export function decodeInputState(d: Uint8Array): MixerUpdate[] {
     { kind: "channelToggle", strip, field: "muted", on: (d[1] & 0x01) !== 0 },
     { kind: "channelNumber", strip, field: "pan", value: panFromBle(d[6]) },
   ];
+  if (strip === STRIP.ch1 || strip === STRIP.ch2) out.push({ kind: "channelToggle", strip, field: "phantomPower", on: (d[1] & 0x08) !== 0 });
   if (strip < 6) out.push({ kind: "channelNumber", strip, field: "gain", value: gainFromBle(d[2]) });
   if (strip < 6) out.push({ kind: "channelNumber", strip, field: "lowCut", value: lowCutFromBle((d[4] << 8) | d[5]) });
   for (let band = 0; band < 4; band++) {

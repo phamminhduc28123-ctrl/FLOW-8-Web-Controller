@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { channelResponseDb, eqResponseDb } from "../state/eqResponse";
 import { spectrumBandDb, spectrumDisplayDb } from "../state/spectrum";
 import type { EqBand, MixerChannel } from "../state/mixerTypes";
@@ -23,6 +24,11 @@ const PRE_EQ_LINE = "rgba(61, 165, 255, 0.5)";
 
 function alphaColor(color: string, alpha: number): string {
   if (color.startsWith("hsl(") && color.endsWith(")")) return color.replace("hsl(", "hsla(").replace(")", ` / ${alpha})`);
+  const hex = color.match(/^#([0-9a-f]{6})$/i);
+  if (hex) {
+    const value = Number.parseInt(hex[1], 16);
+    return `rgb(${value >> 16} ${(value >> 8) & 255} ${value & 255} / ${alpha})`;
+  }
   return color;
 }
 
@@ -52,6 +58,20 @@ function targetResponseDb(target: EqPointTarget | null, hz: number, sampleRate: 
   return isMixerChannel(target) ? channelResponseDb(target, hz, sampleRate) : eqResponseDb(target.eq, hz, sampleRate);
 }
 
+function targetEqColor(target: EqPointTarget | null): string | undefined {
+  if (isMixerChannel(target)) return target.color;
+  if (target?.id === "mon1") return "var(--monitor-1-color)";
+  if (target?.id === "mon2") return "var(--monitor-2-color)";
+  return undefined;
+}
+
+function targetCanvasColor(target: EqPointTarget | null, element: HTMLElement): string {
+  if (isMixerChannel(target)) return target.color;
+  const style = getComputedStyle(element);
+  const variable = target?.id === "mon1" ? "--monitor-1-color" : target?.id === "mon2" ? "--monitor-2-color" : "--accent";
+  return style.getPropertyValue(variable).trim() || style.getPropertyValue("--accent").trim() || "hsl(42 100% 50%)";
+}
+
 export function SpectrumAnalyzer({ soloedChannels, target, eqError, onEqChange, onEqApply, onEqReset }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const plotRef = useRef<HTMLDivElement>(null);
@@ -64,6 +84,10 @@ export function SpectrumAnalyzer({ soloedChannels, target, eqError, onEqChange, 
   const [sampleRate, setSampleRate] = useState(48000);
 
   const supported = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+  const panelStyle = {
+    "--eq-color": targetEqColor(target),
+  } as CSSProperties;
+  const titleTargetName = recordingMode ? "CH 1/2 inputs (not the main mix)" : (target?.name ?? "Main mix");
 
   useEffect(() => {
     if (!supported) return;
@@ -205,7 +229,8 @@ export function SpectrumAnalyzer({ soloedChannels, target, eqError, onEqChange, 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = "#111316";
       ctx.fillRect(0, 0, w, h);
-      const postEqLine = getComputedStyle(currentCanvas).getPropertyValue("--accent").trim() || "hsl(42 100% 50%)";
+      const currentTarget = targetRef.current;
+      const postEqLine = targetCanvasColor(currentTarget, currentCanvas);
       const postEqGuide = alphaColor(postEqLine, 0.4);
 
       const xOf = (hz: number) => (Math.log(hz / MIN_HZ) / Math.log(MAX_HZ / MIN_HZ)) * w;
@@ -233,7 +258,6 @@ export function SpectrumAnalyzer({ soloedChannels, target, eqError, onEqChange, 
       }
 
       const src = sourceRef.current;
-      const currentTarget = targetRef.current;
       const bands = currentTarget?.eq;
       if (src) {
         const analyser = src.analyser;
@@ -323,9 +347,9 @@ export function SpectrumAnalyzer({ soloedChannels, target, eqError, onEqChange, 
   }, []);
 
   return (
-    <section className="panel spectrum-panel">
+    <section className="panel spectrum-panel" style={panelStyle}>
       <div className="spectrum-header">
-        <h2>Spectrum analyzer: {recordingMode ? "CH 1/2 inputs (not the main mix)" : "Main mix"}
+        <h2>Spectrum analyzer: <span className="spectrum-title-target">{titleTargetName}</span>
           {soloedChannels.length > 0 && ` (solo: ${soloedChannels.join(", ")})`}</h2>
         <button disabled={!target} onClick={() => {
           if (!target) return;

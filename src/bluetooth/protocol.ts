@@ -31,6 +31,7 @@ export type Flow8Command =
   | { type: "fxParameters"; strip: number; param1: number; param2: 0 | 1; param3: number; routeFlags: number }
   | { type: "fxTempo"; bpm: number }
   | { type: "mute"; strip: number; on: boolean }
+  | { type: "phantomPower"; strip: number; on: boolean }
   | { type: "solo"; strip: number; on: boolean };
 
 // MIDI 0-127 -> BLE level byte, measured on a real unit (calib.json of lachyn/flow8-remote).
@@ -109,6 +110,8 @@ export function encodeFlow8Command(command: Flow8Command): Uint8Array {
     }
     case "mute":
       return buildFrame(0x08, [command.strip, command.on ? 1 : 0]);
+    case "phantomPower":
+      return buildFrame(0x15, [command.strip, command.on ? 1 : 0]);
     case "solo":
       return buildFrame(0x01, [command.strip, command.on ? 1 : 0]);
   }

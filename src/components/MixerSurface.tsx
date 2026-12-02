@@ -19,7 +19,7 @@ type Props = {
   onHeaderImage: (id: string, image: string | null) => void;
   onNumber: (id: string, field: ChannelNumericField, value: number) => void;
   onLowCutToggle: (id: string, on: boolean) => void;
-  onToggle: (id: string, field: "muted" | "solo") => void;
+  onToggle: (id: string, field: "muted" | "solo" | "phantomPower") => void;
 };
 
 export function MixerSurface({ state, meters, controlLayer, stripSectionSizes, onStripSectionResize, onSelect, onName, onColor, onHeaderImage, onNumber, onLowCutToggle, onToggle }: Props) {

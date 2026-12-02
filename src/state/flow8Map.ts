@@ -31,12 +31,12 @@ export function channelNumberCommand(
 
 export function channelToggleCommand(
   channel: MixerChannel,
-  field: "muted" | "solo",
+  field: "muted" | "solo" | "phantomPower",
   on: boolean,
 ): Flow8Command {
-  return field === "muted"
-    ? { type: "mute", strip: channel.strip, on }
-    : { type: "solo", strip: channel.strip, on };
+  if (field === "muted") return { type: "mute", strip: channel.strip, on };
+  if (field === "phantomPower") return { type: "phantomPower", strip: channel.strip, on };
+  return { type: "solo", strip: channel.strip, on };
 }
 
 export const busLevelCommand = (bus: MixerBus, value: number): Flow8Command => ({
