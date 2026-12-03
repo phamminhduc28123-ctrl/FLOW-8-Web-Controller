@@ -1149,6 +1149,7 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; r
 .strip-dual-mono .strip-fader-bank {
   justify-content: center;
   gap: 0;
+  transform: translateX(-4px);
 }
 .strip-dual-mono .strip-fader-title {
   width: 24px;
