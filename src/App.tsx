@@ -61,6 +61,12 @@ function dualMonoGainsFromGainPan(gain: number, pan: number) {
     : { left: gain * (1 - pan), right: gain };
 }
 
+export function gainPanFromDualMonoGains(left: number, right: number) {
+  const gain = Math.max(left, right);
+  const pan = gain <= MIN_DUAL_MONO_GAIN ? 0 : (right - left) / gain;
+  return { gain, pan };
+}
+
 const CHANNEL_CONTROL_LAYERS: { field: ChannelControlLayer; label: string }[] = [
   { field: "fader", label: "Main" },
   { field: "fxSend", label: "FX 1" },
@@ -383,8 +389,7 @@ export default function App() {
     if ((field === "dualMonoLeftGain" || field === "dualMonoRightGain") && ch.type === "stereo") {
       const left = field === "dualMonoLeftGain" ? value : ch.dualMonoLeftGain;
       const right = field === "dualMonoRightGain" ? value : ch.dualMonoRightGain;
-      const gain = Math.max(left, right);
-      const pan = gain <= MIN_DUAL_MONO_GAIN ? 0 : (right - left) / gain;
+      const { gain, pan } = gainPanFromDualMonoGains(left, right);
       markEdit("channel", ch.strip, "gain");
       markEdit("channel", ch.strip, "pan");
       updateChannel(id, { [field]: value, gain, pan });

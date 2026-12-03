@@ -554,6 +554,15 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; r
 .strip-balance .fader-value {
   display: none;
 }
+.strip-balance-hidden {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.strip-balance-hidden span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .strip-mixer {
   min-height: 0;
   padding: 7px 3px 6px 0;
@@ -639,21 +648,13 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; r
   border-color: #7666d4;
   color: #fff;
 }
-.dual-mono-mode {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  margin: -1px 4px 5px;
-}
-.dual-mono-mode button {
-  min-height: 22px;
-  padding: 2px 3px;
+.strip-buttons .stereo-mode-switch {
+  width: 33px;
+  padding: 3px 2px;
   border-color: color-mix(in srgb, var(--channel-color) 36%, var(--border));
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1;
+  font-size: 10px;
 }
-.dual-mono-mode button.active {
+.strip-buttons .stereo-mode-switch.on {
   border-color: var(--channel-color);
   background: color-mix(in srgb, var(--channel-color) 72%, #111);
   color: var(--channel-text-color);

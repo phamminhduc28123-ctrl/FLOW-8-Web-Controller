@@ -13,6 +13,7 @@ import { channelResponseDb, eqQ, eqResponseDb, lowCutResponseDb } from "../src/s
 import { spectrumBandDb, spectrumDisplayDb } from "../src/state/spectrum";
 import { initialMixerState } from "../src/state/initialMixerState";
 import { busBalanceCommand, busFxParametersCommand, busFxPresetCommand, busLimiterCommand, channelNumberCommand } from "../src/state/flow8Map";
+import { gainPanFromDualMonoGains } from "../src/App";
 
 test("EQ frames encode frequency, Q, gain, checksum and per-band queue keys", () => {
   const command = { type: "eq" as const, strip: 0, band: 1, frequency: 500, qCode: 6, gain: 0 };
@@ -73,7 +74,7 @@ test("input processing controls map to BLE values, sync echoes and exclude USB/B
   }));
   assert.equal((markup.match(/aria-label="Comp"/g) ?? []).length, 6);
   assert.equal((markup.match(/aria-label="Low Cut"/g) ?? []).length, 6);
-  assert.equal((markup.match(/Dual Mono/g) ?? []).length, 2);
+  assert.equal((markup.match(/stereo mode/g) ?? []).length, 2);
 });
 
 test("dual mono virtual gain controls render as split stereo trims", () => {
@@ -98,10 +99,17 @@ test("dual mono virtual gain controls render as split stereo trims", () => {
     onDualMonoToggle: () => {},
     onToggle: () => {},
   }));
-  assert.match(markup, /L Gain/);
-  assert.match(markup, /R Gain/);
+  assert.match(markup, /5 Gain/);
+  assert.match(markup, /6 Gain/);
+  assert.doesNotMatch(markup, /L Gain|R Gain/);
   assert.match(markup, /CH 5\/6 left virtual gain/);
   assert.match(markup, /CH 5\/6 right virtual gain/);
+});
+
+test("dual mono virtual gains map to real gain and balance", () => {
+  assert.deepEqual(gainPanFromDualMonoGains(0.8, 0.4), { gain: 0.8, pan: -0.5 });
+  assert.deepEqual(gainPanFromDualMonoGains(0.25, 0.5), { gain: 0.5, pan: 0.5 });
+  assert.deepEqual(gainPanFromDualMonoGains(0, 0), { gain: 0, pan: 0 });
 });
 
 test("bus balance and limiter controls encode to FLOW 8 BLE frames and sync echoes", () => {

@@ -50,13 +50,14 @@ export function ChannelStrip({ channel, controlLayer, stripSectionSizes, level, 
   const hasPhantomPower = channel.strip === 0 || channel.strip === 1;
   const levelControl = controlLayer === "gain" ? "fader" : controlLayer;
   const isDualMono = channel.type === "stereo" && channel.dualMono;
+  const dualMonoGainTitles = channel.id === "ch56" ? ["5 Gain", "6 Gain"] : ["7 Gain", "8 Gain"];
   const fadedByFxLayer = (controlLayer === "fxSend" && channel.fxSend <= 0) || (controlLayer === "fx2Send" && channel.fx2Send <= 0);
   const faders: { title: string; label: string; field: ChannelNumericField; value: number; min?: number; max?: number; formatValue?: (value: number) => string }[] = [
     { title: "Level", label: "Level", field: levelControl, value: channel[levelControl] },
     ...(controlLayer === "fader" && hasInputProcessing ? [
       ...(isDualMono ? [
-        { title: "L Gain", label: `${channel.name} left virtual gain`, field: "dualMonoLeftGain" as const, value: channel.dualMonoLeftGain },
-        { title: "R Gain", label: `${channel.name} right virtual gain`, field: "dualMonoRightGain" as const, value: channel.dualMonoRightGain },
+        { title: dualMonoGainTitles[0], label: `${channel.name} left virtual gain`, field: "dualMonoLeftGain" as const, value: channel.dualMonoLeftGain },
+        { title: dualMonoGainTitles[1], label: `${channel.name} right virtual gain`, field: "dualMonoRightGain" as const, value: channel.dualMonoRightGain },
       ] : [
         { title: "Gain", label: "Gain", field: "gain" as const, value: channel.gain },
       ]),
@@ -211,6 +212,19 @@ export function ChannelStrip({ channel, controlLayer, stripSectionSizes, level, 
               48V
             </button>
           )}
+          {channel.type === "stereo" && (
+            <button
+              className={`btn-toggle stereo-mode-switch${channel.dualMono ? " on" : ""}`}
+              aria-pressed={channel.dualMono}
+              aria-label={`${channel.name} ${channel.dualMono ? "dual mono" : "stereo"} mode`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDualMonoToggle(channel.id, !channel.dualMono);
+              }}
+            >
+              {channel.dualMono ? "Dual" : "ST"}
+            </button>
+          )}
           <button
             className={`btn-toggle${channel.muted ? " on mute" : ""}`}
             aria-pressed={channel.muted}
@@ -254,24 +268,6 @@ export function ChannelStrip({ channel, controlLayer, stripSectionSizes, level, 
             FX2
           </button>
         </div>
-        {channel.type === "stereo" && (
-          <div className="dual-mono-mode" aria-label={`${channel.name} stereo mode`} onClick={(event) => event.stopPropagation()}>
-            <button
-              className={!channel.dualMono ? "active" : ""}
-              aria-pressed={!channel.dualMono}
-              onClick={() => onDualMonoToggle(channel.id, false)}
-            >
-              Stereo
-            </button>
-            <button
-              className={channel.dualMono ? "active" : ""}
-              aria-pressed={channel.dualMono}
-              onClick={() => onDualMonoToggle(channel.id, true)}
-            >
-              Dual Mono
-            </button>
-          </div>
-        )}
         <div className="strip-body">
           <Meter level={level} />
           <div className={`strip-fader-bank strip-fader-count-${faders.length}`} onClick={(event) => event.stopPropagation()}>
@@ -301,18 +297,24 @@ export function ChannelStrip({ channel, controlLayer, stripSectionSizes, level, 
         onPointerDown={(event) => onStripSectionResize("mixer-balance", event)}
         onClick={(event) => event.stopPropagation()}
       />
-      <div className="strip-balance" onClick={(event) => event.stopPropagation()}>
-        <span>L</span>
-        <Fader
-          label="Balance"
-          value={channel.pan}
-          min={-1}
-          max={1}
-          hideLabel
-          formatValue={() => ""}
-          onChange={(v) => onNumber(channel.id, "pan", v)}
-        />
-        <span>R</span>
+      <div className={`strip-balance${isDualMono ? " strip-balance-hidden" : ""}`} onClick={(event) => event.stopPropagation()}>
+        {isDualMono ? (
+          <span>Dual mono</span>
+        ) : (
+          <>
+            <span>L</span>
+            <Fader
+              label="Balance"
+              value={channel.pan}
+              min={-1}
+              max={1}
+              hideLabel
+              formatValue={() => ""}
+              onChange={(v) => onNumber(channel.id, "pan", v)}
+            />
+            <span>R</span>
+          </>
+        )}
       </div>
     </section>
   );
