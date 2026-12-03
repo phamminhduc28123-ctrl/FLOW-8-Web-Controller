@@ -10,11 +10,13 @@ type Props = {
   buses: MixerBus[];
   meters: Uint8Array;
   controlLayer: ChannelControlLayer;
+  fxTempoBpm: number;
   onLevel: (id: string, value: number) => void;
   onEqSelect: (id: string) => void;
   onControl: (id: string, field: "balance" | "limiter", value: number) => void;
   onFxPreset: (id: string, preset: number) => void;
   onFxParam: (id: string, field: "fxParam1" | "fxParam2" | "fxParam3", value: number) => void;
+  onFxTempo: (bpm: number) => void;
   onFxRouteFlags: (id: string, flags: number) => void;
   onMute: (id: string) => void;
 };
@@ -43,7 +45,7 @@ const formatBalance = (value: number) => {
   return `${value < 0 ? "L" : "R"}${percent}`;
 };
 
-export function MasterSection({ buses, meters, controlLayer, onLevel, onEqSelect, onControl, onFxPreset, onFxParam, onFxRouteFlags, onMute }: Props) {
+export function MasterSection({ buses, meters, controlLayer, fxTempoBpm, onLevel, onEqSelect, onControl, onFxPreset, onFxParam, onFxTempo, onFxRouteFlags, onMute }: Props) {
   const selectedBusId = BUS_BY_LAYER[controlLayer];
   const selectedBus = buses.find((bus) => bus.id === selectedBusId);
   const selectedIsFx = selectedBus?.id === "fx1" || selectedBus?.id === "fx2";
@@ -73,8 +75,10 @@ export function MasterSection({ buses, meters, controlLayer, onLevel, onEqSelect
                 {selectedIsFx && (
                   <FxControlPanel
                     bus={selectedBus}
+                    fxTempoBpm={fxTempoBpm}
                     onPreset={(preset) => onFxPreset(selectedBus.id, preset)}
                     onParam={(field, value) => onFxParam(selectedBus.id, field, value)}
+                    onTempo={onFxTempo}
                   />
                 )}
                 {selectedIsFx && (

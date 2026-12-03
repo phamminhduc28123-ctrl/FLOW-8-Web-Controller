@@ -18,6 +18,7 @@ import {
   busMuteCommand,
   channelNumberCommand,
   channelToggleCommand,
+  fxTempoCommand,
 } from "./state/flow8Map";
 import type { ChannelControlLayer, ChannelNumericField, EqBand, MixerBus, MixerChannel, MixerState } from "./state/mixerTypes";
 
@@ -200,6 +201,7 @@ export default function App() {
   const [presetName, setPresetName] = useState("");
   const [loadPresetName, setLoadPresetName] = useState("");
   const [deletePresetName, setDeletePresetName] = useState("");
+  const [openPresetMenu, setOpenPresetMenu] = useState<"save" | "list" | null>(null);
   const [controlLayer, setControlLayer] = useState<ChannelControlLayer>("fader");
   const [selectedEqTargetId, setSelectedEqTargetId] = useState<string>(initialMixerState.selectedChannelId ?? "ch1");
   const [masterWidth, setMasterWidth] = useState(DEFAULT_MASTER_WIDTH);
@@ -667,8 +669,17 @@ export default function App() {
                 {layer.label}
               </button>
             ))}
-            <details className="preset-menu preset-save-menu">
-              <summary aria-label="Save interface preset">
+            <details
+              className="preset-menu preset-save-menu"
+              open={openPresetMenu === "save"}
+            >
+              <summary
+                aria-label="Save interface preset"
+                onClick={(event) => {
+                  event.preventDefault();
+                  setOpenPresetMenu((open) => open === "save" ? null : "save");
+                }}
+              >
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <path d="M5 4h12l2 2v14H5z" />
                   <path d="M8 4v6h8V4" />
@@ -686,8 +697,17 @@ export default function App() {
                 <button onClick={savePreset}>Save preset</button>
               </div>
             </details>
-            <details className="preset-menu">
-              <summary aria-label="Interface presets">
+            <details
+              className="preset-menu"
+              open={openPresetMenu === "list"}
+            >
+              <summary
+                aria-label="Interface presets"
+                onClick={(event) => {
+                  event.preventDefault();
+                  setOpenPresetMenu((open) => open === "list" ? null : "list");
+                }}
+              >
                 <span aria-hidden="true" />
                 <span aria-hidden="true" />
                 <span aria-hidden="true" />
@@ -765,13 +785,14 @@ export default function App() {
             aria-orientation="vertical"
             onPointerDown={startMasterResize}
           />
-          <MasterSection
-            buses={mixer.buses}
-            meters={meters}
-            controlLayer={controlLayer}
-            onLevel={(id, value) => {
-              const bus = mixer.buses.find((b) => b.id === id);
-              if (!bus) return;
+            <MasterSection
+              buses={mixer.buses}
+              meters={meters}
+              controlLayer={controlLayer}
+              fxTempoBpm={mixer.fxTempoBpm}
+              onLevel={(id, value) => {
+                const bus = mixer.buses.find((b) => b.id === id);
+                if (!bus) return;
               markEdit("bus", bus.strip, "fader");
               updateBus(id, { fader: value });
               sendCommand(busLevelCommand(bus, value));
@@ -799,6 +820,13 @@ export default function App() {
               markEdit("bus", bus.strip, "fxParameters");
               updateBus(id, patch);
               sendCommand(busFxParametersCommand(nextBus));
+            }}
+            onFxTempo={(bpm) => {
+              const fx2 = mixer.buses.find((b) => b.id === "fx2");
+              if (!fx2) return;
+              markEdit("bus", fx2.strip, "fxTempo");
+              setMixer((m) => ({ ...m, fxTempoBpm: bpm }));
+              sendCommand(fxTempoCommand(bpm));
             }}
             onFxRouteFlags={(id, flags) => {
               const bus = mixer.buses.find((b) => b.id === id);

@@ -91,7 +91,7 @@ export function ChannelStrip({ channel, controlLayer, stripSectionSizes, level, 
 
   return (
     <section
-      className={`strip${selected ? " strip-selected" : ""}${silencedBySolo ? " strip-silenced" : ""}${channel.muted ? " strip-muted" : ""}${fadedByFxLayer ? " strip-fx-muted" : ""}`}
+      className={`strip${isDualMono ? " strip-dual-mono" : ""}${selected ? " strip-selected" : ""}${silencedBySolo ? " strip-silenced" : ""}${channel.muted ? " strip-muted" : ""}${fadedByFxLayer ? " strip-fx-muted" : ""}`}
       aria-label={channel.name}
       style={{
         "--channel-color": channel.color,
