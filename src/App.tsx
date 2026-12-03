@@ -667,9 +667,15 @@ export default function App() {
                 {layer.label}
               </button>
             ))}
-            <details className="preset-menu">
-              <summary aria-label="Interface presets" />
-              <div className="preset-popover" aria-label="Interface presets">
+            <details className="preset-menu preset-save-menu">
+              <summary aria-label="Save interface preset">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M5 4h12l2 2v14H5z" />
+                  <path d="M8 4v6h8V4" />
+                  <path d="M8 15h8v5H8z" />
+                </svg>
+              </summary>
+              <div className="preset-popover preset-save-popover" aria-label="Save interface preset">
                 <input
                   type="text"
                   value={presetName}
@@ -678,6 +684,15 @@ export default function App() {
                   onChange={(event) => setPresetName(event.target.value)}
                 />
                 <button onClick={savePreset}>Save preset</button>
+              </div>
+            </details>
+            <details className="preset-menu">
+              <summary aria-label="Interface presets">
+                <span aria-hidden="true" />
+                <span aria-hidden="true" />
+                <span aria-hidden="true" />
+              </summary>
+              <div className="preset-popover" aria-label="Interface presets">
                 <select
                   value={loadPresetName}
                   aria-label="Load interface preset"

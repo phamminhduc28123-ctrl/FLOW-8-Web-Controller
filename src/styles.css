@@ -93,7 +93,13 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; r
   border-radius: 3px;
   padding: 8px;
 }
-.topbar { border-bottom: 0; padding-bottom: 0; }
+.topbar {
+  position: relative;
+  z-index: 300;
+  overflow: visible;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
 
 .topbar-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .topbar-brand {
@@ -176,6 +182,8 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; r
 .muted { color: var(--muted); font-size: 12px; }
 
 .ableton-workspace {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-height: 0;
   display: grid;
@@ -233,14 +241,18 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; r
   border-color: var(--monitor-2-color);
   color: #06150a;
 }
-.preset-menu { position: relative; }
+.preset-menu { position: relative; z-index: 200; }
 .preset-menu summary {
   position: relative;
   width: 38px;
   height: 38px;
   min-width: 38px;
   min-height: 38px;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   padding: 0;
   border: 3px solid #434343;
   border-radius: 50%;
@@ -250,23 +262,26 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; r
   cursor: pointer;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
 }
-.preset-menu summary::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
-  border-left: 8px solid transparent;
-  border-right: 8px solid transparent;
-  border-top: 9px solid currentColor;
-  transform: translate(-50%, -35%);
+.preset-menu summary svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.preset-menu summary span {
+  width: 18px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
 }
 .preset-menu summary::-webkit-details-marker { display: none; }
 .preset-menu[open] summary { border-color: var(--accent); }
 .preset-popover {
   position: absolute;
-  z-index: 30;
+  z-index: 201;
   top: calc(100% + 6px);
   right: 0;
   width: 250px;
@@ -277,6 +292,7 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; r
   background: var(--panel);
   box-shadow: 0 16px 42px rgb(0 0 0 / 0.42);
 }
+.preset-save-popover { width: 220px; }
 .preset-popover input[type="text"], .preset-popover select, .preset-popover button { width: 100%; }
 
 .mixer-layout {
