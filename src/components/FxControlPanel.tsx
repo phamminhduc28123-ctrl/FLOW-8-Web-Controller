@@ -68,6 +68,10 @@ export function FxControlPanel({ bus, fxTempoBpm, onPreset, onParam, onTempo }: 
     if (averageInterval > 0) onTempo(clampBpm(60000 / averageInterval));
   };
 
+  const setTempoByDelta = (delta: number) => {
+    onTempo(clampBpm(fxTempoBpm + delta));
+  };
+
   if (bus.id === "fx1") {
     const nextVariantIndex = bus.fxParam2 === 0 ? 1 : 0;
     const nextVariant = preset.parameter2Values[nextVariantIndex];
@@ -138,67 +142,55 @@ export function FxControlPanel({ bus, fxTempoBpm, onPreset, onParam, onTempo }: 
           </select>
         </label>
 
-        <div className="fx1-control-pair fx2-control-pair">
-          <label className="fx-field fx1-param-row">
-            <span>{preset.parameter1Label}</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={1}
-              value={bus.fxParam1}
-              aria-label={`${bus.name} ${preset.parameter1Label}`}
-              onChange={(event) => onParam("fxParam1", Number(event.target.value))}
-            />
-            <strong>{bus.fxParam1}%</strong>
-          </label>
-
-          <button
-            type="button"
-            className="fx1-switch"
-            aria-label={`${bus.name} switch: ${variant}. Switch to ${nextVariant}`}
-            aria-pressed={bus.fxParam2 === 1}
-            onClick={() => onParam("fxParam2", nextVariantIndex)}
-          >
-            {preset.parameter2Values.map((label, index) => (
-              <span key={label} className={bus.fxParam2 === index ? "active" : ""}>
-                {label}
-              </span>
-            ))}
-          </button>
-        </div>
-
-        {preset.tempoEnabled && (
-          <div
-            className="fx2-tempo-row"
-            role="button"
-            tabIndex={0}
-            aria-label={`${bus.name} tap tempo, ${fxTempoBpm} BPM`}
-            onClick={tapTempo}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
+        <div className="fx2-control-grid">
+          {preset.tempoEnabled && (
+            <button
+              type="button"
+              className="fx2-tempo-button"
+              aria-label={`${bus.name} tap tempo, ${fxTempoBpm} BPM. Click to tap, scroll to adjust.`}
+              onClick={tapTempo}
+              onWheel={(event) => {
                 event.preventDefault();
-                tapTempo();
-              }
-            }}
-          >
-            <span className="fx2-tap-label">Tap</span>
-            <label className="fx2-bpm-field">
+                if (event.deltaY === 0) return;
+                setTempoByDelta(event.deltaY < 0 ? 1 : -1);
+              }}
+            >
+              <span className="fx2-tempo-light" aria-hidden="true" />
+              <strong>{fxTempoBpm}</strong>
               <span>BPM</span>
+            </button>
+          )}
+
+          <div className="fx1-control-pair fx2-control-pair">
+            <label className="fx-field fx1-param-row">
+              <span>{preset.parameter1Label}</span>
               <input
-                type="number"
-                min={20}
-                max={300}
+                type="range"
+                min={0}
+                max={100}
                 step={1}
-                value={fxTempoBpm}
-                aria-label={`${bus.name} BPM`}
-                onClick={(event) => event.stopPropagation()}
-                onKeyDown={(event) => event.stopPropagation()}
-                onChange={(event) => onTempo(clampBpm(Number(event.target.value)))}
+                value={bus.fxParam1}
+                aria-label={`${bus.name} ${preset.parameter1Label}`}
+                onChange={(event) => onParam("fxParam1", Number(event.target.value))}
               />
+              <strong>{bus.fxParam1}%</strong>
             </label>
+
+            <button
+              type="button"
+              className="fx1-switch"
+              aria-label={`${bus.name} switch: ${variant}. Switch to ${nextVariant}`}
+              aria-pressed={bus.fxParam2 === 1}
+              onClick={() => onParam("fxParam2", nextVariantIndex)}
+            >
+              {preset.parameter2Values.map((label, index) => (
+                <span key={label} className={bus.fxParam2 === index ? "active" : ""}>
+                  {label}
+                </span>
+              ))}
+            </button>
           </div>
-        )}
+        </div>
 
       </div>
     );

@@ -812,72 +812,68 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; r
   border-color: var(--channel-color);
 }
 .fx-panel-fx2 {
-  grid-template-rows: auto auto auto;
+  grid-template-rows: auto minmax(0, 1fr);
 }
-.fx2-tempo-row {
+.fx2-control-grid {
   min-height: 0;
   display: grid;
-  grid-template-columns: auto auto minmax(58px, 1fr);
-  align-items: center;
-  gap: 0;
-  height: clamp(34px, 6vh, 42px);
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--channel-color) 42%, var(--border));
-  background: color-mix(in srgb, var(--channel-color) 12%, var(--panel-2));
-  cursor: pointer;
-  overflow: hidden;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(5px, 1.2vh, 8px);
 }
-.fx2-tempo-row:hover,
-.fx2-tempo-row:focus-visible {
+.fx2-tempo-button {
+  position: relative;
+  align-self: stretch;
+  width: clamp(54px, 8.5vh, 68px);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  gap: 0;
+  padding: 0;
+  border: 2px solid color-mix(in srgb, var(--channel-color) 58%, var(--border));
+  border-radius: 4px;
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--channel-color) 26%, var(--panel-2)), color-mix(in srgb, #15151a 88%, var(--panel-2)));
+  cursor: ns-resize;
+  touch-action: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 6px 14px rgb(0 0 0 / 0.24);
+}
+.fx2-tempo-button:hover,
+.fx2-tempo-button:focus-visible {
   border-color: var(--channel-color);
   outline: none;
 }
-.fx2-tap-label,
-.fx2-bpm-field {
-  height: 100%;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  border-right: 1px solid color-mix(in srgb, var(--channel-color) 35%, var(--border));
-}
-.fx2-tap-label {
-  justify-content: center;
-  padding: 0 10px;
+.fx2-tempo-button strong {
+  align-self: end;
   color: var(--text);
-  font-size: clamp(9px, 1.5vh, 11px);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: clamp(17px, 3vh, 23px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
-.fx2-bpm-field {
-  display: contents;
+.fx2-tempo-button > span:not(.fx2-tempo-light) {
+  align-self: start;
   color: var(--muted);
-  font-size: clamp(8px, 1.3vh, 10px);
-  font-weight: 800;
+  font-size: clamp(7px, 1.2vh, 10px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.08em;
 }
-.fx2-bpm-field span {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  padding: 0 8px;
-  border-right: 1px solid color-mix(in srgb, var(--channel-color) 35%, var(--border));
-  letter-spacing: 0.04em;
+.fx2-tempo-light {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--channel-color);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.22), 0 0 8px var(--channel-color);
+  animation: fx2-tempo-pulse 0.5s steps(2, end) infinite;
 }
-.fx2-bpm-field input {
-  min-width: 0;
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
-  padding: 0 7px;
-  border: 0;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--channel-color) 16%, var(--panel-2));
-  font-size: clamp(10px, 1.7vh, 12px);
-  font-weight: 800;
-}
-.fx2-bpm-field input:focus {
-  outline: 1px solid var(--channel-color);
-  outline-offset: -1px;
+@keyframes fx2-tempo-pulse {
+  0%, 45% { opacity: 1; transform: scale(1); }
+  46%, 100% { opacity: 0.22; transform: scale(0.78); }
 }
 @container (max-height: 118px) {
   .fx-panel-fx1 {
@@ -907,13 +903,16 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; r
     min-height: 24px;
   }
   .fx-panel-fx2 {
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .fx2-control-grid {
+    grid-template-columns: auto minmax(0, 1fr);
   }
   .fx-panel-fx2 .fx2-control-pair {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  .fx2-tempo-row {
-    grid-template-columns: auto auto minmax(52px, 1fr);
+  .fx2-tempo-button {
+    width: clamp(42px, 11vh, 54px);
   }
 }
 .fx-route-panel {
