@@ -3,7 +3,7 @@ Web Controller for FLOW 8, optimized for Chrome:
 + Stereo 5/6, 7/8 chanels convert into two mono with seperated gain.
 + FX2 Dynamical layout fix.
 + Faders Value manual input
-+ EZ Gain Function
++ EZ Gain Function ??
 + Routing Setting
 + Interface/Streaming Mode
 + Connection MIXER-App mode
